@@ -14,7 +14,6 @@ const copySchema = Joi.object({
 
 async function rentCopy(req, res) {
 
-    // Validate request parameters
     const { error, value } = copySchema.validate(req.params);
 
     if (error) {
@@ -57,7 +56,6 @@ async function rentCopy(req, res) {
 
 async function returnCopy(req, res) {
 
-    // Validate request parameters
     const { error, value } = copySchema.validate(req.params);
 
     if (error) {
@@ -103,7 +101,6 @@ async function getBookCopy(req, res) {
         const isbn = req.params.isbn;
         const copyNo = parseInt(req.params.copyNo);
 
-        // Validate ISBN and copy number
         if (!/^\d{10}$/.test(isbn) ||
             !Number.isInteger(copyNo) ||
             copyNo < 1 ||
@@ -111,7 +108,7 @@ async function getBookCopy(req, res) {
             return res.status(400).json({ error: 'Invalid ISBN or copy number' });
         }
 
-        const result = await bookCopyModel.getBookCopy(isbn, copyNo);
+        const result = await bookCopyModel.getCopy(isbn, copyNo);
 
         if (result === null) {
             return res.status(404).json({ error: 'Copy not found' });
@@ -135,7 +132,7 @@ async function updateRentalRate(req, res) {
         const copyNo = parseInt(req.params.copyNo);
         const rentalRate = req.body.rentalRate;
 
-        const result = await bookCopyModel.updateRentalRate(
+        const result = await bookCopyModel.updateRate(
             isbn,
             copyNo,
             rentalRate
@@ -162,7 +159,7 @@ async function deleteBookCopy(req, res) {
         const isbn = req.params.isbn;
         const copyNo = parseInt(req.params.copyNo);
 
-        const result = await bookCopyModel.deleteBookCopy(isbn, copyNo);
+        const result = await bookCopyModel.deleteCopy(isbn, copyNo);
 
         if (result.rowsAffected[0] === 0) {
             return res.status(404).json({ error: 'Copy not found' });

@@ -72,7 +72,7 @@ async function markReturned(isbn, copyNo) {
 }
 
 // Get one book copy
-async function getBookCopy(isbn, copyNo) {
+async function getCopy(isbn, copyNo) {
     let connection;
 
     try {
@@ -99,7 +99,7 @@ async function getBookCopy(isbn, copyNo) {
 }
 
 // Update a book copy's rental rate
-async function updateRentalRate(isbn, copyNo, rentalRate) {
+async function updateRate(isbn, copyNo, rentalRate) {
     let connection;
 
     try {
@@ -124,7 +124,7 @@ async function updateRentalRate(isbn, copyNo, rentalRate) {
 }
 
 // Delete a book copy
-async function deleteBookCopy(isbn, copyNo) {
+async function deleteCopy(isbn, copyNo) {
     let connection;
 
     try {
@@ -146,10 +146,10 @@ async function deleteBookCopy(isbn, copyNo) {
 }
 
 module.exports = {
+    getCopy,
+    updateRate,
+    deleteCopy,
     checkAvailable,
     markRented,
-    markReturned,
-    getBookCopy,
-    updateRentalRate,
-    deleteBookCopy
+    markReturned
 };

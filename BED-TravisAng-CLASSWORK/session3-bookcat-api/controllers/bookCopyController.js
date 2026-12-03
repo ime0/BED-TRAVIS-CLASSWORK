@@ -1,11 +1,19 @@
 
 const Joi = require('joi');
 const bookCopyModel = require('../models/bookCopyModel');
+const bookModel = require('../models/bookModel');
 
 // Validation schema
 const copySchema = Joi.object({
     isbn: Joi.string().length(10).required(),
     copyNo: Joi.number().integer().min(1).max(255).required()
+});
+
+// Add Copy validation schema
+const addCopySchema = Joi.object({
+    isbn: Joi.string().length(10).required(),
+    copyNo: Joi.number().integer().min(1).max(255).required(),
+    rentalRate: Joi.number().min(2.5).required()
 });
 
 // ========================================
@@ -173,10 +181,73 @@ async function deleteBookCopy(req, res) {
     }
 }
 
+// ========================================
+// CREATE A NEW BOOK COPY
+// ========================================
+
+async function createCopy(req, res) {
+
+    // Fix-it:
+    // Prediction: 500 Internal Server Error.
+    // Explanation: addCopy() attempts to insert a copy for an ISBN
+    // that does not exist. The database foreign-key constraint fails,
+    // and the catch block returns 500.
+    // Fix: Add the book existence check before the getCopy() check.
+    // const book = await bookModel.getBookByIsbn(value.isbn);
+    // if (book === null) return res.status(404).json({ error: 'Not found' });
+    
+    const body = req.body || {};
+
+    const { error, value } = addCopySchema.validate({
+        isbn: req.params.isbn,
+        copyNo: body.copyNo,
+        rentalRate: body.rentalRate
+    });
+
+    if (error) {
+        return res.status(400).json({
+            error: error.details[0].message
+        });
+    }
+
+    try {
+        // Check whether the book exists
+        const book = await bookModel.getBookByIsbn(value.isbn);
+
+        if (book === null) {
+            return res.status(404).json({ error: 'Not found' });
+        }
+
+        // Check whether the copy already exists
+        const existing = await bookCopyModel.getCopy(
+            value.isbn,
+            value.copyNo
+        );
+
+        if (existing !== null) {
+            return res.status(409).json({ error: 'Copy already exists' });
+        }
+
+        // Add the new copy
+        const copy = await bookCopyModel.addCopy(
+            value.isbn,
+            value.copyNo,
+            value.rentalRate
+        );
+
+        res.status(201).json(copy);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Database error' });
+    }
+}
+
 module.exports = {
     rentCopy,
     returnCopy,
     getBookCopy,
     updateRentalRate,
-    deleteBookCopy
+    deleteBookCopy,
+    createCopy
 };

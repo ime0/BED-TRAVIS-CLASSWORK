@@ -48,6 +48,9 @@ app.put('/books/:isbn/copies/:copyNo/rent', bookCopyController.rentCopy);
 
 app.put('/books/:isbn/copies/:copyNo/return', bookCopyController.returnCopy);
 
+// Add a new book copy
+app.post('/books/:isbn/copies', bookCopyController.createCopy);
+
 // ========================================
 // START SERVER
 // ========================================
